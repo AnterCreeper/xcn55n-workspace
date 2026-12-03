@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Output / scratch
+out/
+.DS_Store
+
+# Vivado / Vitis artifacts
+vivado/
+*.jou
+*.log
+*.str
+.Xil/
+*.os
+*.pb
+*.wdb
+xsim.dir/
+webtalk*
+hs_err_pid*
+
+# Archives kept locally but not tracked
+ref/*.tar.bz2
