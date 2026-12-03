@@ -11,8 +11,13 @@ without access to the vendor's restricted "lounge" download area, plus a
 matching custom heatsink design.
 
 The C1100 is a blockchain-oriented sibling of the Alveo U55C. It carries a
-`XCU55N-FSVH2892-2L-E` (an XCU55 die variant without usable HBM stacks) and is
-otherwise nearly identical to the U55C board. The card was sold through
+`XCU55N-FSVH2892-2L-E` (ordering part `XCU55N-L2SVH2892E`), an SSI multi-SLR
+Virtex UltraScale+ device with on-package HBM attached to SLR0 — 8 GB total
+(two 4 GB HBM stacks) at 460 GB/s, versus the U55C's 16 GB. Per DS1003 it
+provides 872K LUTs, 5,952 DSP slices, 640 UltraRAM blocks and 24 GTY
+transceivers, and its PCIE4C integrated block supports Gen3 x16, Gen4 x8
+(compatibility mode), dual Gen4 x8 with host bifurcation, or CCIX. The card
+was sold through
 restricted channels: its development platform files, master XDC, and UG1526
 guide live behind a member-only lounge that requires a corporate email, is
 reportedly granted only to confirmed card owners, and has no meaningful
@@ -36,9 +41,12 @@ This project works around that by using publicly recoverable material:
 | FPGA part | `XCU55N-FSVH2892-2L-E` — not listed in the Vivado parts/boards GUI; must be specified via TCL |
 | Tool version | Vivado / Vitis **2021.2** only; the C1100 platform never received updates beyond the 2021.2 line |
 | Board files | None exist, even inside the lounge — the official flow is XDC-based project creation (per UG1526 / UG1371) |
-| Config flash | QSPI, programmed via on-card USB-JTAG with `write_cfgmem` MCS; XRT is *not* required for standalone designs |
-| Host comms | PCIe x16 (Gen3) via XDMA; only needed if the design talks to the host — requires XRT + deployment platform package |
-| Reference card | Alveo U55C documentation applies almost 1:1 |
+| Memory | 8 GB HBM on-package (2×4 GB stacks, 460 GB/s), attached to SLR0 |
+| Config flash | QSPI, programmed with a `write_cfgmem` MCS; XRT is *not* required for standalone designs |
+| JTAG access | Onboard **micro-USB connector for JTAG programming** (UG1525); a maintenance port (JTAG/UART/PMBus/reset, UG1377) is also present |
+| Host comms | PCIe Gen3 x16 (or dual Gen4 x8 / CCIX) via XDMA; only needed if the design talks to the host — requires XRT + deployment platform package |
+| Power | 75 W max electrical load (TDP 70 W); slot-powered up to 75 W, 6-pin AUX → 150 W, 8-pin AUX → 225 W available (card consumes ≤150 W); HBM performance unaffected by power source |
+| Reference card | Alveo U55C documentation applies broadly (same board family; differs in HBM capacity 16 GB vs 8 GB and power envelope) |
 
 ### Repository Layout
 
@@ -86,10 +94,10 @@ heatsink/                        # Custom heatsink design (see heatsink/README.m
        -loadbit "up 0x0 top.bit" -file top.mcs
    ```
 
-4. Program over the card's USB-JTAG port: Vivado Hardware Manager → Add
-   Configuration Memory Device → program the MCS. The QSPI part number
-   should be read back from the card to confirm (the U55C uses a 256 MB
-   MT25Q; the C1100 is expected to match).
+4. Program over the card's onboard micro-USB JTAG connector: Vivado
+   Hardware Manager → Add Configuration Memory Device → program the MCS.
+   The QSPI part number should be read back from the card to confirm (the
+   U55C uses a 256 MB MT25Q; the C1100 is expected to match).
 
 For host-attached designs, additionally configure the XDMA/UltraScale+
 PCIe core (pinout and refclks are already in the master XDC) and install
@@ -130,13 +138,18 @@ required** for the traditional flow.
 
 ### References
 
-1. UG1371 — *Alveo U50 Data Center Accelerator Card User Guide* (XDC-based
+1. DS1003 — *Varium C1100 Compute Adaptor Data Sheet* (card specs: HBM,
+   PCIe, power, thermal)
+2. UG1525 — *Varium C1100 Compute Adaptor Installation Guide* (board
+   interfaces incl. micro-USB JTAG, QSPI flash programming)
+3. UG1371 — *Alveo U50 Data Center Accelerator Card User Guide* (XDC-based
    project flow, applies to C1100 per UG1526)
-2. UG1526 — *Varium C1100 Acceleration Deployment Guide* (lounge-restricted)
-3. AR 72298 — *Do not use EPS12V/ATX12V in place of PCIe auxiliary power*
-4. AR 76498 — *Vitis 2021.x Known Issues* (confirms C1100 support = 2021.2)
-5. stonux/C1100hww on GitHub / Hackster — source of the master XDC
-6. Alveo U55C documentation — hardware reference for the shared board design
+4. UG1526 — *Varium C1100 Acceleration Deployment Guide* (lounge-restricted)
+5. UG1377 — *Alveo Programming Cable User Guide* (maintenance port)
+6. AR 72298 — *Do not use EPS12V/ATX12V in place of PCIe auxiliary power*
+7. AR 76498 — *Vitis 2021.x Known Issues* (confirms C1100 support = 2021.2)
+8. stonux/C1100hww on GitHub / Hackster — source of the master XDC
+9. Alveo U55C documentation — hardware reference for the shared board design
 
 ### TODO
 
